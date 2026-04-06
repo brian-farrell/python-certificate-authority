@@ -1,20 +1,18 @@
-[build-system]
-requires = ["hatchling", "python-semantic-release>=8.7.0"]
-build-backend = "hatchling.build"
 
 [project]
 name = "certificate-authority"
-version = "0.1.1"
 description = "A Python-based Certificate Authority for managing X.509 certificates"
-readme = "README.md"
+dynamic = ["version"]
 authors = [
-    { name = "Paige Thompson", email = "paige@paige.bio" }
+    { name = "Paige Thompson", email = "paige@paige.bio" },
+    {name = "Brian Farrell", email = "brian.farrell@me.com"}
 ]
 license = "MIT"
+readme = {file = "README.md", content-type = "text/markdown"}
+requires-python = ">=3.9"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
@@ -24,28 +22,56 @@ classifiers = [
     "Topic :: Security :: Cryptography",
 ]
 keywords = ["certificate", "authority", "x509", "ssl", "tls", "pki"]
+
 dependencies = [
+    # Provides cryptographic recipes and primitives to Python developers
     "cryptography>=42.0.0",
+    # Provides handling for local disk files in asyncio applications
     "aiofiles>=23.2.1",
+    # ASN.1 structures for use with various common cryptography standards
     "asn1crypto>=1.5.1",
+    # Create a beautiful command line interfaces in a composable way with as little code as necessary
     "click>=8.1.7",
+    # Load and manipulate Java KeyStore (JKS) data without a JVM dependency
     "pyjks>=20.0.0"
 ]
-requires-python = ">=3.9"
 
 [project.optional-dependencies]
-test = [
-    "pytest>=8.0.0",
-    "pytest-asyncio>=0.23.5",
-    "pytest-cov>=4.1.0",
-    "aiohttp>=3.9.3"
-]
 dev = [
+    # The uncompromising Python code formatter
     "black>=24.2.0",
-    "flake8>=7.0.0",
-    "pylint>=3.0.3",
-    "mypy>=1.8.0",
-    "isort>=5.13.2"
+    # A simple, correct Python build frontend.
+    "build[virtualenv]",
+    # isort your imports, so you don't have to
+    "isort>=5.13.2",
+    # A fully-featured, actively-maintained, and stable library designed to facilitate packaging Python projects.
+    "setuptools",
+    # The blessed package to manage your versions by scm tags
+    "setuptools-scm[toml]",
+    # A utility for publishing Python packages on PyPI.
+    "twine>=5.1.1"
+]
+
+doc = [
+    # Unleash the power of Mkdocs static website generator, with the use of variables and macros.
+    "mkdocs-macros-plugin",
+    # A powerful documentation framework on top of MkDocs
+    "mkdocs-material[recommended,imaging]",
+    # Automatic documentation from sources for MkDocs
+    "mkdocstrings[python]",
+    # Manage multiple versions of your MkDocs-powered documentation
+    "mike"
+]
+
+test = [
+    # Simple powerful testing with Python
+    "pytest>=8.0.0",
+    # Provides support for coroutines as test functions
+    "pytest-asyncio>=0.23.5",
+    # Enhanced support when using pytest with coverage
+    "pytest-cov>=4.1.0",
+    # Asynchronous HTTP Client/Server for asyncio
+    "aiohttp>=3.9.3"
 ]
 
 [project.urls]
@@ -54,42 +80,9 @@ Documentation = "https://github.com/paigeadelethompson/python-certificate-author
 Repository = "https://github.com/paigeadelethompson/python-certificate-authority.git"
 Issues = "https://github.com/paigeadelethompson/python-certificate-authority/issues"
 
-[tool.hatch.envs.default]
-dependencies = [
-  "certificate-authority[dev,test]"
-]
-
-[tool.hatch.envs.lint]
-dependencies = [
-  "certificate-authority[dev]"
-]
-
-[tool.hatch.envs.test]
-dependencies = [
-  "certificate-authority[test]"
-]
-
-[tool.hatch.envs.default.scripts]
-pytest-test = "pytest {args:tests} --log-cli-level=DEBUG"
-pylint-lint = "pylint src/ tests/ examples/"
-python-black = "black src/ tests/ examples/"
-python-isort = "isort src/ tests/ examples/"
-python-mypy = "mypy src/ tests/ examples/"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/CA"]
-
-[tool.hatch.build.targets.sdist]
-packages = ["src/CA"]
-
-[tool.semantic_release]
-version_variable = ["src/CA/__init__.py:__version__"]
-version_toml = ["pyproject.toml:project.version"]
-major_on_zero = false
-branch = "main"
-upload_to_pypi = true
-upload_to_release = true
-build_command = "pip install build && python -m build"
+[build-system]
+requires = ["build[virtualenv]", "setuptools", "setuptools-scm[toml]>=8.1.0", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [tool.black]
 line-length = 100
@@ -98,6 +91,16 @@ include = '\.pyi?$'
 extend-exclude = '''
 ^/docs/
 '''
+
+[tool.coverage.run]
+source = [ "src" ]
+omit = [ "src/ca/_version.py" ]
+
+[tool.coverage.html]
+directory = "reports/coverage/html"
+
+[tool.coverage.xml]
+output = "reports/coverage/coverage.xml"
 
 [tool.isort]
 profile = "black"
@@ -108,66 +111,22 @@ known_third_party = ["cryptography", "asn1crypto", "click", "pyjks", "aiofiles"]
 sections = ["FUTURE", "STDLIB", "THIRDPARTY", "FIRSTPARTY", "LOCALFOLDER"]
 default_section = "THIRDPARTY"
 
-[tool.pylint]
-max-line-length = 100
-good-names = ["i", "j", "k", "ex", "Run", "_", "fp", "id", "ca"]
-ignore = ["CVS", ".git", ".pytest_cache", "build", "dist"]
-extension-pkg-whitelist = ["cryptography"]
-ignore-patterns = ["^\\.#"]
-disable = [
-    "R0913",  # too-many-arguments
-    "R0914",  # too-many-locals
-    "R0902",  # too-many-instance-attributes
-    "R0904",  # too-many-public-methods
-    "R0903",  # too-few-public-methods
-    "R0917",  # too-many-positional-arguments
-    "R0912",  # too-many-branches
-    "R0915",  # too-many-statements
-    "C0302",  # too-many-lines
-    "C0103",  # invalid-name
-    "W0611",  # unused-import
-    "W0612",  # unused-variable
-    "W0613",  # unused-argument
-    "W0621",  # redefined-outer-name
-    "W0622",  # redefined-builtin
-    "W0702",  # bare-except
-    "W0703",  # broad-except
-    "C0413",  # wrong-import-position
-    "C0303",  # trailing-whitespace
-    "C0304",  # missing-final-newline
-    "C0116",  # missing-function-docstring
-    "C0115",  # missing-class-docstring
-    "C0301",  # line-too-long
-    "C0411",  # wrong-import-order
-    "W0107",  # unnecessary-pass
-    "W0212",  # protected-access
-    "W0231",  # super-init-not-called
-    "W1514",  # unspecified-encoding
-    "W0221",  # arguments-differ
-    "E0102",  # function-redefined
-    "E0602",  # undefined-variable
-    "R0801",  # duplicate-code
-    "C0415",  # import-outside-toplevel
-]
-
-[tool.mypy]
-python_version = "3.9"
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-check_untyped_defs = true
-ignore_missing_imports = true
-strict_optional = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-warn_no_return = true
-warn_unreachable = true
-show_error_codes = true
-pretty = true
-
 [tool.pytest.ini_options]
-testpaths = ["tests"]
 addopts = "--cov=CA --cov-report=term-missing"
 asyncio_mode = "strict"
-asyncio_default_fixture_loop_scope = "function" 
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning"
+]
+testpaths = [ "tests" ]
+
+[tool.pytest_env]
+PYCA_DEPLOYMENT_STAGE="TEST"
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.setuptools_scm]
+# include arbitrary keyword arguments in that section to be supplied to get_version().
+version_scheme = "python-simplified-semver"
+write_to = "src/ca/_version.py"
