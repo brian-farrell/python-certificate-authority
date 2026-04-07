@@ -38,45 +38,12 @@ Example:
     $ ca export 1234 --format pkcs12 --password secret
 """
 
-import asyncio
-import json
-import logging
-import os
-from typing import List, Optional
-
-import click
-from cryptography import x509
-from cryptography.x509 import ReasonFlags
-from cryptography.hazmat.primitives import serialization
-
-from .ca import CertificateAuthority
-from .constants import SAFE_CURVES
-from .models.certificate import CertificateRequest
 
 
-def async_command(f):
-    """Decorator to run Click commands as async functions"""
-    def wrapper(*args, **kwargs):
-        return asyncio.run(f(*args, **kwargs))
-    wrapper.__name__ = f.__name__
-    return wrapper
 
 
-@click.group()
-@click.option(
-    "--ca-dir",
-    default="ca",
-    help="Directory for CA files",
-    show_default=True,
-    envvar="CA_DIR",
-)
-@click.option(
-    "--verbose",
-    "-v",
-    is_flag=True,
-    help="Enable verbose output",
-    envvar="CA_VERBOSE",
-)
+
+
 @click.pass_context
 def cli(ctx: click.Context, ca_dir: str, verbose: bool) -> None:
     """Certificate Authority CLI
@@ -85,11 +52,6 @@ def cli(ctx: click.Context, ca_dir: str, verbose: bool) -> None:
     including certificate issuance, revocation, and CRL generation.
     """
     # Configure logging
-    log_level = logging.DEBUG if verbose else logging.INFO
-    logging.basicConfig(
-        level=log_level,
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    )
 
     # Store CA directory in context
     ctx.ensure_object(dict)
