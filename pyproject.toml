@@ -1,13 +1,13 @@
 
 [project]
-name = "certificate-authority"
-description = "A Python-based Certificate Authority for managing X.509 certificates"
+license = "AGPL-3.0-or-later"
+name = "vow"
+description = "vow makes self-signed certs minty fresh."
 dynamic = ["version"]
 authors = [
     { name = "Paige Thompson", email = "paige@paige.bio" },
     {name = "Brian Farrell", email = "brian.farrell@me.com"}
 ]
-license = "MIT"
 readme = {file = "README.md", content-type = "text/markdown"}
 requires-python = ">=3.9"
 classifiers = [
@@ -74,11 +74,13 @@ test = [
     "aiohttp>=3.9.3"
 ]
 
+[project.scripts]
+# Create a Console Script for the `vow` command.
+vow = "vow:main"
+
 [project.urls]
-Homepage = "https://github.com/paigeadelethompson/python-certificate-authority"
-Documentation = "https://github.com/paigeadelethompson/python-certificate-authority#readme"
-Repository = "https://github.com/paigeadelethompson/python-certificate-authority.git"
-Issues = "https://github.com/paigeadelethompson/python-certificate-authority/issues"
+repository = "https://gitlab.com/brianfarrell/vow/"
+documentation = "https://brianfarrell.gitlab.io/vow/"
 
 [build-system]
 requires = ["build[virtualenv]", "setuptools", "setuptools-scm[toml]>=8.1.0", "wheel"]
@@ -94,7 +96,7 @@ extend-exclude = '''
 
 [tool.coverage.run]
 source = [ "src" ]
-omit = [ "src/ca/_version.py" ]
+omit = [ "src/vow/_version.py" ]
 
 [tool.coverage.html]
 directory = "reports/coverage/html"
@@ -129,4 +131,4 @@ include = ["src*"]
 [tool.setuptools_scm]
 # include arbitrary keyword arguments in that section to be supplied to get_version().
 version_scheme = "python-simplified-semver"
-write_to = "src/ca/_version.py"
+write_to = "src/vow/_version.py"

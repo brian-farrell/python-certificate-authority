@@ -51,3 +51,7 @@ __all__ = [
     "CertificateStore",
     "ExtendedKeyUsage",
 ]
+
+
+def main():
+    pass
